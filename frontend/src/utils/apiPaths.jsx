@@ -1,6 +1,6 @@
 // Backend URL configuration with fallback handling
-// UPDATE THIS WITH YOUR ACTUAL BACKEND DEPLOYMENT URL
-const PRODUCTION_BACKEND_URL = "https://ai-resume-builder-5qok.onrender.com"; // Replace with actual backend URL
+// It is now an empty string for production because the frontend is served automatically from the backend
+const PRODUCTION_BACKEND_URL = ""; 
 const DEVELOPMENT_BACKEND_URL = "http://localhost:4000";
 
 // Determine the correct backend URL

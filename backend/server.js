@@ -148,17 +148,6 @@ app.use(
   })
 );
 
-// Main route
-app.get('/', (_, res) => {
-  res.json({
-    message: 'AI Resume Builder API is running!',
-    status: 'healthy',
-    timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development',
-    version: '1.0.0'
-  });
-});
-
 // Global error handler
 app.use((err, _req, res, _next) => {
   console.error('Global error handler:', err.stack);
@@ -168,26 +157,39 @@ app.use((err, _req, res, _next) => {
   });
 });
 
-// 404 handler
-app.use('*', (_, res) => {
-  res.status(404).json({
-    message: 'Route not found',
-    availableRoutes: [
-      'GET /',
-      'GET /health',
-      'POST /api/auth/register',
-      'POST /api/auth/login',
-      'GET /api/resumes',
-      'POST /api/resumes',
-      'POST /api/billing/stripe/checkout',
-      'POST /api/billing/razorpay/checkout',
-      'POST /api/billing/start-trial',
-      'GET /api/billing/subscription',
-      'GET /api/billing/history',
-      'POST /api/billing/cancel'
-    ]
+if (process.env.NODE_ENV === 'production') {
+  // Serve static frontend files
+  app.use(express.static(path.join(__dirname, '../frontend/dist')));
+
+  // Render frontend for any other unknown routes (React Router fallback)
+  app.use('*', (req, res) => {
+    res.sendFile(path.resolve(__dirname, '../frontend/dist', 'index.html'));
   });
-});
+} else {
+  // Main route (development)
+  app.get('/', (_, res) => {
+    res.json({
+      message: 'AI Resume Builder API is running!',
+      status: 'healthy',
+      timestamp: new Date().toISOString(),
+      environment: process.env.NODE_ENV || 'development',
+      version: '1.0.0'
+    });
+  });
+
+  // 404 handler (development)
+  app.use('*', (_, res) => {
+    res.status(404).json({
+      message: 'Route not found',
+      availableRoutes: [
+        'GET /',
+        'GET /health',
+        'POST /api/auth/register',
+        'POST /api/auth/login'
+      ]
+    });
+  });
+}
 
 // ✅ only ONE listen
 app.listen(port, () => {
